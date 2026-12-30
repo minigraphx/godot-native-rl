@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 
 GODOT="${GODOT:-godot}"
 PY="${PY:-.venv-train/bin/python}"
-TIMESTEPS="${TIMESTEPS:-300000}"
+TIMESTEPS="${TIMESTEPS:-1500000}"
 SPEEDUP="${SPEEDUP:-8}"
 ACTION_REPEAT="${ACTION_REPEAT:-4}"
 SCENE="${SCENE:-res://examples/go_to_goal/go_to_goal_train_parallel.tscn}"

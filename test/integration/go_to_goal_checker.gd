@@ -11,17 +11,15 @@ extends "res://test/integration/trained_checker_base.gd"
 # goals collapse to ~1-in-3 luck. It passes iff the trained criteria are NOT met, proving the
 # goal channel is load-bearing (the chase_memory ablate_memory pattern).
 #
-# Calibrated against real headless runs (5400 frames, action_repeat 4, goals/wrong/by_id):
-#   trained: seed 42: 17/5/[7,5,5]  7: 22/3/[7,10,5]  3: 21/7/[10,7,4]  11: 8/3/[5,1,2]  99: 12/4/[4,7,1]
-#   blind:   seed 42: 4/16/[4,0,0]  7: 7/8/[4,2,1]    3: 7/10/[3,2,2]   11: 2/19/[2,0,0]  99: 5/20/[2,1,2]
-# Across ALL five seeds the trained net clears every bound (worst goals 8 vs min 6; worst
-# goals:wrong 2.67 vs required 2.0; distinct 3/3 every seed) and the blind net fails the ratio
-# everywhere (best 0.875:1 — a >2x margin below the 2:1 bar), often also min_goals + distinct.
-# The scenes pin seed 42, where the blind net fails ALL THREE criteria at once (redundancy) and
-# the trained side keeps ~3x goals headroom — loose bounds for cross-machine divergence.
+# Measured on one uninterrupted 5400-frame round, actions sampled (goals/wrong/by_id), retrained
+# 1.5M-step net, 2026-12-30:
+#   trained: seed 42: 52/5/[19,19,14]  7: 40/2/[7,15,18]  3: 53/1/[20,14,19]  11: 45/4/[20,12,13]  99: 47/9/[11,16,20]
+#   blind:   seed 42: 7/25/[1,5,1]     7: 2/29/[0,1,1]    3: 0/28/[0,0,0]     11: 2/4/[1,1,0]      99: 3/17/[0,2,1]
+# min_goals 20 is half the worst trained run and about three times the best blind one. Sampling
+# matters: with argmax the same net still froze in 2 of 8 long rounds (#390).
 
 @export var require_goal := true  ## true = trained gate; false = goal-blind ablation control
-@export var min_goals := 6  ## trained must reach at least this many SIGNALED goals
+@export var min_goals := 20  ## trained must reach at least this many SIGNALED goals
 @export var min_distinct_ids := 3  ## trained must reach this many DISTINCT target ids
 @export var max_wrong_ratio := 0.5  ## wrong touches must stay under this fraction of goals
 ## Longest stretch without a signaled goal (#390). The first shipped net froze whenever target 3 was

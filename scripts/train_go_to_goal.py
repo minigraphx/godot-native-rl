@@ -13,7 +13,7 @@ import pathlib
 
 def parse_args(argv=None) -> argparse.Namespace:
     p = argparse.ArgumentParser(allow_abbrev=False)
-    p.add_argument("--timesteps", type=int, default=300_000)
+    p.add_argument("--timesteps", type=int, default=1_500_000)
     p.add_argument("--speedup", type=int, default=8)
     p.add_argument("--action_repeat", type=int, default=4)
     p.add_argument("--seed", type=int, default=0)

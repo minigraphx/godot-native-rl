@@ -12,6 +12,9 @@
 control_mode = 3
 model_param_path = "res://examples/go_to_goal/models/go_to_goal.ncnn.param"
 model_bin_path = "res://examples/go_to_goal/models/go_to_goal.ncnn.bin"
+reset_after = 1000000
+deterministic_inference = false
+inference_seed = 1
 
 [node name="GoalSensor" parent="GoToGoalWorld/AgentBody/GoToGoalAgent" index="1"]
 goal_blind = true
@@ -28,6 +31,6 @@ agent_path = NodePath("../GoToGoalWorld/AgentBody/GoToGoalAgent")
 frames_to_run = 5400
 game_seed = 42
 require_goal = false
-min_goals = 6
+min_goals = 20
 min_distinct_ids = 3
 max_wrong_ratio = 0.5

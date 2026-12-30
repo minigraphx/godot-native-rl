@@ -29,6 +29,8 @@ game_path = NodePath("../..")
 control_mode = 3
 model_param_path = "res://examples/go_to_goal/models/go_to_goal.ncnn.param"
 model_bin_path = "res://examples/go_to_goal/models/go_to_goal.ncnn.bin"
+reset_after = 3600
+deterministic_inference = false
 
 [node name="RelPosSensor" type="Node2D" parent="AgentBody/GoToGoalAgent"]
 script = ExtResource("3")
