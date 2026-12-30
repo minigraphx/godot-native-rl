@@ -49,6 +49,11 @@ func set_action(action) -> void:
 	assert(idx >= 0 and idx < ACTION_COUNT, "GridWorldAgent: action %d out of range" % idx)
 	_action_index = idx
 
+var _round_outcome := ""  # for RoundHud; "" = time-out
+
+func get_round_outcome() -> String:
+	return _round_outcome
+
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if _game == null:
@@ -63,12 +68,14 @@ func _physics_process(delta: float) -> void:
 		reward += goal_reward
 	elif _game.at_pit():
 		reward -= pit_penalty
+	var outcome := "Reached the goal" if _game.at_goal() else "Hit a pit"
 	var terminal: bool = _game.resolve_terminal()
 	if terminal:
 		done = true
 		needs_reset = true
 	if needs_reset:
 		needs_reset = false
+		_round_outcome = outcome if terminal else ""
 		if not terminal:
 			# Horizon self-reset (reset_after) with NO terminal: re-roll the layout too (#299).
 			# resolve_terminal() already reset the game on goal/pit (re-rolling again here would

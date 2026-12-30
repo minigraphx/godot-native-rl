@@ -200,6 +200,9 @@ func collected() -> Array:
 func team_reward() -> float:
 	return _team_reward
 
+func all_collected() -> bool:
+	return M.all_collected(_collected)
+
 func is_terminal() -> bool:
 	return _terminal
 

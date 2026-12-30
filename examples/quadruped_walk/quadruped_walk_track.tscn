@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://examples/quadruped_walk/quadruped_game.gd" id="1"]
 [ext_resource type="Script" path="res://examples/quadruped_walk/quadruped_agent.gd" id="2"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://addons/godot_native_rl/camera/orbit_camera.gd" id="6"]
 [ext_resource type="Script" path="res://examples/quadruped_walk/ground_markers.gd" id="7"]
 [ext_resource type="Script" path="res://addons/godot_native_rl/debug/demo_legend.gd" id="legend"]
+[ext_resource type="Script" path="res://addons/godot_native_rl/debug/round_hud.gd" id="roundhud"]
+[ext_resource type="Script" path="res://examples/chase_the_target/chase_model_switcher.gd" id="switcher"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.28, 0.42, 0.6, 1)
@@ -84,6 +86,7 @@ model_bin_path = "res://examples/quadruped_walk/models/quadruped_walk.ncnn.bin"
 [node name="Sync" type="Node" parent="."]
 script = ExtResource("3")
 control_mode = 2
+action_repeat = 4
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-55, -35, 0)
@@ -103,7 +106,28 @@ game_path = NodePath("../..")
 
 [node name="PolicyDebugOverlay" type="CanvasLayer" parent="."]
 script = ExtResource("5")
+debug_build_only = false
+show_button = true
 
 [node name="DemoLegend" type="CanvasLayer" parent="."]
 script = ExtResource("legend")
 lines = PackedStringArray("ORANGE/TEAL quadruped = RL agent (native ncnn)", "YELLOW line = finish (40 m)")
+
+[node name="RoundHud" type="CanvasLayer" parent="."]
+script = ExtResource("roundhud")
+
+[node name="ModelSwitcher" type="CanvasLayer" parent="."]
+script = ExtResource("switcher")
+models = Array[Dictionary]([{
+"bin": "res://examples/quadruped_walk/models/quadruped_walk.ncnn.bin",
+"label": "Fully trained (finishes the course)",
+"param": "res://examples/quadruped_walk/models/quadruped_walk.ncnn.param"
+}, {
+"bin": "res://examples/quadruped_walk/models/stages/quadruped_walk_step2500000.ncnn.bin",
+"label": "Partly trained (2.5M steps)",
+"param": "res://examples/quadruped_walk/models/stages/quadruped_walk_step2500000.ncnn.param"
+}, {
+"bin": "res://examples/quadruped_walk/models/stages/quadruped_walk_step500000.ncnn.bin",
+"label": "Early (500k steps)",
+"param": "res://examples/quadruped_walk/models/stages/quadruped_walk_step500000.ncnn.param"
+}])

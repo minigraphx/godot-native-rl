@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://examples/rover_3d/rover_game.gd" id="1"]
 [ext_resource type="Script" path="res://examples/rover_3d/rover_agent.gd" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://addons/godot_native_rl/camera/orbit_camera.gd" id="6"]
 [ext_resource type="Script" path="res://addons/godot_native_rl/debug/demo_legend.gd" id="legend"]
 [ext_resource type="Shader" path="res://examples/rover_3d/rover_ground_grid.gdshader" id="grid"]
+[ext_resource type="Script" path="res://addons/godot_native_rl/debug/round_hud.gd" id="roundhud"]
 
 [sub_resource type="BoxShape3D" id="Box"]
 size = Vector3(4, 2, 4)
@@ -283,6 +284,7 @@ sensor_path = NodePath("../AgentBody/RaycastSensor3D")
 control_mode = 3
 model_param_path = "res://examples/rover_3d/models/rover_policy.ncnn.param"
 model_bin_path = "res://examples/rover_3d/models/rover_policy.ncnn.bin"
+reset_after = 3600
 
 [node name="Sync" type="Node" parent="."]
 script = ExtResource("4")
@@ -290,7 +292,12 @@ control_mode = 2
 
 [node name="PolicyDebugOverlay" type="CanvasLayer" parent="."]
 script = ExtResource("5")
+debug_build_only = false
+show_button = true
 
 [node name="DemoLegend" type="CanvasLayer" parent="."]
 script = ExtResource("legend")
 lines = PackedStringArray("BLUE rover = RL agent", "GREEN beacon = goal   ORANGE boxes = obstacles")
+
+[node name="RoundHud" type="CanvasLayer" parent="."]
+script = ExtResource("roundhud")

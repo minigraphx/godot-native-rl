@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 ; chase_rays play scene (#364): the NumPy-twin-trained net (trained with ANALYTIC rays, no Godot)
 ; runs here against REAL physics raycasts + the solid obstacle field. The StaticBody2D boxes exist
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://addons/godot_native_rl/debug/policy_debug_overlay.gd" id="5"]
 [ext_resource type="Script" path="res://addons/godot_native_rl/camera/fit_camera_2d.gd" id="fitcam2d"]
 [ext_resource type="Script" path="res://addons/godot_native_rl/debug/demo_legend.gd" id="legend"]
+[ext_resource type="Script" path="res://addons/godot_native_rl/debug/round_hud.gd" id="roundhud"]
 
 [node name="ChaseGame" type="Node2D"]
 script = ExtResource("1")
@@ -42,6 +43,8 @@ control_mode = 2
 
 [node name="PolicyDebugOverlay" type="CanvasLayer" parent="."]
 script = ExtResource("5")
+debug_build_only = false
+show_button = true
 
 [node name="FitCamera2D" type="Camera2D" parent="."]
 script = ExtResource("fitcam2d")
@@ -50,3 +53,6 @@ world_rect = Rect2(0, 0, 1000, 600)
 [node name="DemoLegend" type="CanvasLayer" parent="."]
 script = ExtResource("legend")
 lines = PackedStringArray("CYAN = agent, RED = target, BROWN boxes = solid obstacles", "trained 100% in NumPy (no engine) — rays here are REAL physics casts (#364)")
+
+[node name="RoundHud" type="CanvasLayer" parent="."]
+script = ExtResource("roundhud")

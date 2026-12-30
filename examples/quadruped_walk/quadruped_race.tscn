@@ -78,6 +78,7 @@ model_bin_path = "res://examples/quadruped_walk/models/stages/quadruped_walk_ste
 [node name="Sync" type="Node" parent="."]
 script = ExtResource("3")
 control_mode = 2
+action_repeat = 4
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-55, -35, 0)
@@ -110,6 +111,8 @@ gen_labels = ["gen-500k", "gen-2.5M", "gen-6M"]
 
 [node name="PolicyDebugOverlay" type="CanvasLayer" parent="."]
 script = ExtResource("5")
+debug_build_only = false
+show_button = true
 
 [node name="DemoLegend" type="CanvasLayer" parent="."]
 script = ExtResource("legend")

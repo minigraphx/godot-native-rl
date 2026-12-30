@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 ; Deploy demo for the SOLID-hurdle jumping gait (#286): the trained net runs the solid-hurdle course
 ; and must LEAP the physically-solid walls (it can't pass through). Hurdles match the training "tall"
@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://examples/quadruped_walk/quadruped_hud.gd" id="6"]
 [ext_resource type="Script" path="res://addons/godot_native_rl/camera/orbit_camera.gd" id="8"]
 [ext_resource type="Script" path="res://addons/godot_native_rl/debug/demo_legend.gd" id="legend"]
+[ext_resource type="Script" path="res://addons/godot_native_rl/debug/round_hud.gd" id="roundhud"]
+[ext_resource type="Script" path="res://addons/godot_native_rl/debug/policy_debug_overlay.gd" id="overlay"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.28, 0.42, 0.6, 1)
@@ -83,6 +85,8 @@ ray_sensor_path = NodePath("../RaySensor")
 control_mode = 3
 model_param_path = "res://examples/quadruped_walk/models/quadruped_jump.ncnn.param"
 model_bin_path = "res://examples/quadruped_walk/models/quadruped_jump.ncnn.bin"
+reset_after = 1500
+finish_bonus = 5.0
 
 [node name="Sync" type="Node" parent="."]
 script = ExtResource("5")
@@ -110,3 +114,11 @@ game_path = NodePath("../..")
 [node name="DemoLegend" type="CanvasLayer" parent="."]
 script = ExtResource("legend")
 lines = PackedStringArray("ORANGE/TEAL quadruped = RL agent", "RED walls = SOLID hurdles it must leap   YELLOW line = finish")
+
+[node name="RoundHud" type="CanvasLayer" parent="."]
+script = ExtResource("roundhud")
+
+[node name="PolicyDebugOverlay" type="CanvasLayer" parent="."]
+script = ExtResource("overlay")
+debug_build_only = false
+show_button = true

@@ -1,5 +1,5 @@
 extends CanvasLayer
-# Runtime policy switcher for the Chase web demo. Drops into a scene running ncnn inference and
+# Runtime policy switcher for the web demos (Chase, Quadruped Walk). Drops into a scene running ncnn inference and
 # lets a viewer hot-swap the deployed model live from a dropdown — the SAME scene and engine, a
 # DIFFERENT .ncnn file, visibly different behaviour, no recompile and no Python. This is the most
 # persuasive artifact for "native inference is real and model-driven": pair it with the
@@ -78,7 +78,7 @@ func _on_item_selected(idx: int) -> void:
 	var bin := String(m.get("bin", ""))
 	var agents: Array = get_tree().get_nodes_in_group(agent_group)
 	if agents.is_empty():
-		push_warning("ChaseModelSwitcher: no agents in group '%s' to swap." % agent_group)
+		push_warning("ModelSwitcher: no agents in group '%s' to swap." % agent_group)
 		return
 	for a in agents:
 		if a.has_method("swap_model"):

@@ -46,6 +46,11 @@ func set_action(action) -> void:
 func stored_tilt_for_test() -> Vector2:
 	return _tilt
 
+var _round_outcome := ""  # for RoundHud; "" = time-out
+
+func get_round_outcome() -> String:
+	return _round_outcome
+
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if _game == null:
@@ -64,6 +69,7 @@ func _physics_process(delta: float) -> void:
 		needs_reset = false
 		# #372: tell the game whether this reset is a real fall (vs the reset_after horizon), so the
 		# HUD's fall counter isn't inflated by the periodic timeout with a still-balanced ball.
+		_round_outcome = "Dropped the ball" if was_fall else ""
 		_game.reset_episode(was_fall)
 		reset()
 		# Do NOT zero_reward(): the bridge reads reward+done together THEN zeroes (hide&seek

@@ -110,9 +110,13 @@
 
 The quadruped hurdles policy trained at `action_repeat=4` collapses under the Sync default of 8
 at deploy (~4 m, zero hurdles vs ~40.9 m / 6 hurdles): motor-velocity targets held twice as long
-overshoot the joint swings of a dynamic gait. Statically-stable gaits (M1 walk) happen to
-tolerate it, which hides the bug. Pin `action_repeat` on the Sync node of every deploy/eval
-scene to the value the policy was trained with (the M2 scenes do).
+overshoot the joint swings of a dynamic gait. The M1 walk looked as if it tolerated 8 (it still got
+~21-30 m), which hid the bug until #388: at 8 the same net fell in every round, at 4 it finished the
+40 m course 10 times out of 10. A weak "it moved forward" check cannot see this. Pin `action_repeat` on the Sync node of every deploy/eval
+scene to the value the policy was trained with; `test_launcher_demo_contract.gd` checks it.
+
+The same applies to round length: a 1000-frame `reset_after` rescues a net that freezes (flips between
+two opposite moves). Test a deployed net on long uninterrupted rounds as well (#390, #391).
 
 ## Discrete CNN policy trajectories are not portable across CPU architectures
 

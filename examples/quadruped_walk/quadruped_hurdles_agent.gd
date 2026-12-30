@@ -101,6 +101,7 @@ func _snap_sensor() -> void:
 # penalty must NOT be zeroed before the sync reads it (#207; reward+done are read together).
 func _physics_process(_delta: float) -> void:
 	_core.step(reset_after)  # the controller layer's episode bookkeeping
+	_round_outcome = ""
 	if _game == null:
 		return
 	if _action.size() == ACTION_COUNT:
@@ -133,7 +134,14 @@ func _physics_process(_delta: float) -> void:
 		reward += clear_bonus * cleared
 	# Terminal on a fall OR a wide lateral blowout (far past the hurdles) — the wide bound leaves room
 	# to drift and recover but still ends a truly off-track/haywire episode.
-	if _is_fallen() or absf(torso_x) > lane_bound:
+	# Finish line: same opt-in as QuadrupedAgent (finish_bonus 0 = off, so training is unchanged).
+	if finish_bonus > 0.0 and _game.reached_finish():
+		_round_outcome = "Reached the finish!"
+		reward += finish_bonus
+		done = true
+		needs_reset = true
+	elif _is_fallen() or absf(torso_x) > lane_bound:
+		_round_outcome = "Fell over" if _is_fallen() else "Left the track"
 		reward -= fall_penalty
 		done = true
 		needs_reset = true
