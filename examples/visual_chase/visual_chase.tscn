@@ -24,6 +24,7 @@ game_path = NodePath("..")
 control_mode = 3
 model_param_path = "res://examples/visual_chase/models/visual_chase.ncnn.param"
 model_bin_path = "res://examples/visual_chase/models/visual_chase.ncnn.bin"
+deterministic_inference = false
 
 [node name="CameraInset" type="CanvasLayer" parent="."]
 script = ExtResource("inset")
