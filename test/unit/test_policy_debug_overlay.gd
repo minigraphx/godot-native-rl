@@ -22,6 +22,10 @@ func _initialize() -> void:
 	h.assert_eq(PolicyDebugOverlay._basename("res://models/chase.ncnn.param"), "chase.ncnn.param", "_basename extracts file")
 	h.assert_eq(PolicyDebugOverlay._basename(""), "?", "_basename empty -> ?")
 
+	# --- fit_scale(): long panels shrink to the window, short ones keep their size ---
+	h.assert_eq(PolicyDebugOverlay.fit_scale(400.0, 720.0), 1.0, "short panel keeps its size")
+	h.assert_true(PolicyDebugOverlay.fit_scale(1408.0, 720.0) == 0.5, "long panel shrinks to fit")
+
 	# Fake controller must be in the tree BEFORE the overlay so auto-discovery finds it.
 	var ctrl := FakeController.new()
 	ctrl.name = "Bot"
@@ -50,6 +54,19 @@ func _initialize() -> void:
 	h.assert_true(text.contains("STATUS") and text.contains("dist") and text.contains("0.34"), "overlay renders polled status")
 	h.assert_true(text.contains("move (discrete, 3)") and text.contains("chosen"), "overlay renders action rows")
 
+	# On-screen toggle (#394): off by default, one button when a public demo asks for it.
+	h.assert_true(overlay.get_node_or_null("DebugButton") == null, "no button unless asked for")
 	overlay.free()
+	var web := PolicyDebugOverlay.new()
+	web.debug_build_only = false
+	web.show_button = true
+	root.add_child(web)
+	web._ready()
+	h.assert_true(not web._panel.visible, "starts hidden")
+	(web.get_node("DebugButton") as Button).pressed.emit()
+	h.assert_true(web._panel.visible, "button shows the panel")
+	(web.get_node("DebugButton") as Button).pressed.emit()
+	h.assert_true(not web._panel.visible, "button hides it again")
+	web.free()
 	ctrl.free()
 	h.finish(self)

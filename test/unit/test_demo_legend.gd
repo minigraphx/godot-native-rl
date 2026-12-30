@@ -30,6 +30,12 @@ func _initialize() -> void:
 	get_root().add_child(overlay)
 	await process_frame
 	h.assert_true(legend.legend_text().contains("F3"), "F3 hint present with a PolicyDebugOverlay")
+	# Release export (#394): the hint follows the overlay's own debug-only setting.
+	overlay.debug_build_only = true
+	h.assert_true(not DemoLegend.overlay_runs(overlay, false), "no hint in release for a debug-only overlay")
+	overlay.debug_build_only = false
+	h.assert_true(DemoLegend.overlay_runs(overlay, false), "hint in release when the scene opted in")
+	h.assert_true(not DemoLegend.overlay_runs(null, true), "no hint without an overlay")
 	overlay.free()
 
 	# The label node exists and carries the composed text (renders bottom-left when drawn).
