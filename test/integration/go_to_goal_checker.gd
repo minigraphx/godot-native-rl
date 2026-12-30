@@ -24,6 +24,26 @@ extends "res://test/integration/trained_checker_base.gd"
 @export var min_goals := 6  ## trained must reach at least this many SIGNALED goals
 @export var min_distinct_ids := 3  ## trained must reach this many DISTINCT target ids
 @export var max_wrong_ratio := 0.5  ## wrong touches must stay under this fraction of goals
+## Longest stretch without a signaled goal (#390). The first shipped net froze whenever target 3 was
+## signaled, and the 1000-frame reset hid it. The trained scene therefore plays ONE uninterrupted
+## round. The arena diagonal takes ~240 frames, so 900 is several crossings. 0 = off.
+@export var max_gap_frames := 0
+
+var _last_goals := 0
+var _last_goal_frame := 0
+var _longest_gap := 0
+
+func _physics_process(delta: float) -> void:
+	if _game != null:
+		var goals := int(_game.goals_reached)
+		if goals != _last_goals:
+			_last_goals = goals
+			_last_goal_frame = _frames
+		_longest_gap = maxi(_longest_gap, _frames - _last_goal_frame)
+	super._physics_process(delta)
+
+func _never_froze() -> bool:
+	return max_gap_frames <= 0 or _longest_gap <= max_gap_frames
 
 func _distinct_ids() -> int:
 	var n := 0
@@ -36,7 +56,8 @@ func _follows_signal() -> bool:
 	var goals := int(_game.goals_reached)
 	return goals >= min_goals \
 		and _distinct_ids() >= min_distinct_ids \
-		and float(_game.wrong_touches) <= float(goals) * max_wrong_ratio
+		and float(_game.wrong_touches) <= float(goals) * max_wrong_ratio \
+		and _never_froze()
 
 func _label() -> String:
 	return "GOTOGOAL TRAINED" if require_goal else "GOTOGOAL BLIND"
@@ -49,6 +70,6 @@ func _passed() -> bool:
 	return not _follows_signal()
 
 func _report() -> String:
-	return "goals=%d wrong=%d by_id=%s distinct=%d in %d frames" % [
+	return "goals=%d wrong=%d by_id=%s distinct=%d longest_gap=%d in %d frames" % [
 		int(_game.goals_reached), int(_game.wrong_touches),
-		str(_game.goals_reached_by_id), _distinct_ids(), _frames]
+		str(_game.goals_reached_by_id), _distinct_ids(), _longest_gap, _frames]
