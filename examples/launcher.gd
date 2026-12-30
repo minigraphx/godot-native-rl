@@ -4,7 +4,7 @@ extends Control
 # project and pressing F5 lands on a menu instead of guessing which of the 4-12 .tscn files per
 # example is safe to run (training scenes hang waiting for a Python trainer; world/sub-scenes aren't
 # meant to run alone). Curated by hand — it's a showcase, not auto-discovery. Press a button to run;
-# the demo_nav autoload's on-screen "Menu" button (and Escape on desktop) returns here — the button
+# demo_nav's on-screen "Menu" button (and Escape on desktop) returns here — the button
 # is what makes "back to menu" work on a web export, where the browser eats Escape.
 
 # [scene path, title, one-line description]. Only standalone play scenes (committed net, no trainer).
@@ -38,7 +38,10 @@ func demo_scenes() -> Array:
 		out.append(d[0])
 	return out
 
+const DemoNav = preload("res://examples/demo_nav.gd")
+
 func _ready() -> void:
+	_ensure_nav.call_deferred()
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED  # let the row fill width
@@ -55,7 +58,7 @@ func _ready() -> void:
 	row.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "Godot Native RL — Demos   (☰ Menu or Esc returns here)"
+	title.text = "Godot Native RL — Demos   (Menu or Esc returns here)"
 	title.add_theme_font_size_override("font_size", 28)
 	vbox.add_child(title)
 
@@ -69,6 +72,17 @@ func _ready() -> void:
 		btn.disabled = not ResourceLoader.exists(path)  # gray out any missing scene rather than crash
 		btn.pressed.connect(func() -> void: _run(path))
 		vbox.add_child(btn)
+
+# The way back from a demo. The packaged examples project registers demo_nav as an autoload; the web
+# demo is exported from the repo project, which has none, so visitors were stuck in the first demo
+# they opened (browsers keep Escape). Added to the root so it survives scene changes.
+func _ensure_nav() -> void:
+	var root := get_tree().root
+	if root.get_node_or_null("DemoNav") != null:
+		return
+	var nav := DemoNav.new()
+	nav.name = "DemoNav"
+	root.add_child(nav)
 
 func _run(path: String) -> void:
 	if ResourceLoader.exists(path):

@@ -42,4 +42,4 @@ static func countdown_seconds(frames_left: int, ticks_per_second: int) -> int:
 # how far it has reached, and a live countdown to the auto-switch. Pure (display helper). Makes the
 # automatic generation cycling unmistakable — the fix for "it shows 500k only / never switches".
 static func format_now(index_1based: int, total: int, label: String, reach_m: float, seconds_left: int) -> String:
-	return "▶ %s  (%d/%d)  reach %.1f m  ·  next in %ds" % [label, index_1based, total, reach_m, seconds_left]
+	return "Now: %s  (%d/%d)  reach %.1f m  ·  next in %ds" % [label, index_1based, total, reach_m, seconds_left]

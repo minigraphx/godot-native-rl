@@ -30,6 +30,6 @@ func _initialize() -> void:
 
 	# "Now playing" banner for the active generation.
 	h.assert_eq(R.format_now(2, 3, "gen-2.5M", 12.3, 41),
-		"▶ gen-2.5M  (2/3)  reach 12.3 m  ·  next in 41s", "now-playing banner")
+		"Now: gen-2.5M  (2/3)  reach 12.3 m  ·  next in 41s", "now-playing banner")
 
 	h.finish(self)
