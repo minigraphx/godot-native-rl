@@ -49,4 +49,5 @@ script = ExtResource("4")
 game_path = NodePath("..")
 agent_path = NodePath("../ChaseAgent")
 frames_to_run = 1800
+game_seed = 2
 min_catches = 4

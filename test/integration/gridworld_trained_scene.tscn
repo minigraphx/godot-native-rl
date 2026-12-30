@@ -7,6 +7,10 @@
 
 [node name="World" parent="." instance=ExtResource("1")]
 
+; The play scene slows the pace down for viewers; keep the measured pace here.
+[node name="Sync" parent="World"]
+action_repeat = 8
+
 [node name="Checker" type="Node" parent="."]
 script = ExtResource("2")
 game_path = NodePath("../World")

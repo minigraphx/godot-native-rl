@@ -74,4 +74,5 @@ script = ExtResource("5")
 game_path = NodePath("..")
 agent_path = NodePath("../RoverAgent")
 frames_to_run = 1800
+game_seed = 2
 min_reaches = 3
