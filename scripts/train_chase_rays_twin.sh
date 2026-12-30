@@ -4,12 +4,12 @@
 #   2. export_to_ncnn.py converts the .pt -> models/chase_rays_twin.ncnn.{param,bin}
 # Rays are analytic in the twin and REAL physics casts at deploy — proven equal (test_chase_rays.gd).
 #
-# Env: TIMESTEPS=400000 N_ENVS=8 OUT=models/chase_rays_twin.pt OUTDIR=models PY=.venv-train/bin/python
+# Env: TIMESTEPS=2000000 N_ENVS=8 OUT=models/chase_rays_twin.pt OUTDIR=models PY=.venv-train/bin/python
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PY="${PY:-.venv-train/bin/python}"
-TIMESTEPS="${TIMESTEPS:-400000}"
+TIMESTEPS="${TIMESTEPS:-2000000}"
 N_ENVS="${N_ENVS:-8}"
 OUT="${OUT:-models/chase_rays_twin.pt}"
 OUTDIR="${OUTDIR:-models}"

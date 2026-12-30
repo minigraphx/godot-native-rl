@@ -36,6 +36,7 @@ ray_sensor_path = NodePath("../AgentBody/RaySensor")
 control_mode = 3
 model_param_path = "res://examples/chase_the_target/models/chase_rays_twin.ncnn.param"
 model_bin_path = "res://examples/chase_the_target/models/chase_rays_twin.ncnn.bin"
+deterministic_inference = false
 
 [node name="Sync" type="Node" parent="."]
 script = ExtResource("3")

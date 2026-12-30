@@ -6,7 +6,7 @@ an analytic 8-ray surround obs (13-dim). The trained net deploys into the REAL e
 rays come from actual physics casts — the twin's slab-method distances match them exactly (see
 test_chase_rays.gd), so the policy transfers.
 
-    .venv-train/bin/python scripts/train_chase_rays_twin.py --timesteps 400000 --n_envs 8
+    .venv-train/bin/python scripts/train_chase_rays_twin.py --timesteps 2000000 --n_envs 8
 
 Export: the deterministic actor -> TorchScript (`.pt` + shape sidecar) via the shared #52 exporter;
 `scripts/export_to_ncnn.py` then converts to ncnn (run by scripts/train_chase_twin.sh).
@@ -30,7 +30,7 @@ def main() -> None:
     from chase_rays_twin_env import ChaseRaysTwinEnv
 
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("--timesteps", type=int, default=400_000)
+    parser.add_argument("--timesteps", type=int, default=2_000_000)
     parser.add_argument("--n_envs", type=int, default=8)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--save_model_path", type=str, default="models/chase_rays_twin.zip")

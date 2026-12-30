@@ -4,11 +4,9 @@
 ; in Python with ANALYTIC ray-vs-AABB observations (scripts/chase_rays_twin_env.py — no Godot, no
 ; socket) and must still catch targets in the REAL engine, where the same 8 rays come from actual
 ; physics casts against StaticBody2D boxes and the agent is blocked by the solid obstacle field.
-; Reuses the standard trained-chase behavioral checker. Gate note: ncnn fp/threading makes
-; near-tie argmaxes machine-dependent, so catch counts vary per machine/run (measured 9-17 across
-; Godot 4.5/4.6 on one box for this net; CI machines land lower). min_catches 4 stays far above a
-; random policy (~0-1 with obstacles) while leaving CI headroom — same looseness rationale as the
-; Jolt behavioral checks.
+; Reuses the standard trained-chase behavioral checker, on a fixed layout (#396). Actions are sampled
+; like in the demo: over 20 long rounds on different layouts this 2M-step net froze behind an obstacle in 2 with
+; sampling and in 7 with argmax (#391).
 
 [ext_resource type="Script" path="res://examples/chase_the_target/chase_rays_game.gd" id="1"]
 [ext_resource type="Script" path="res://examples/chase_the_target/chase_rays_agent.gd" id="2"]
@@ -39,6 +37,8 @@ ray_sensor_path = NodePath("../AgentBody/RaySensor")
 control_mode = 3
 model_param_path = "res://examples/chase_the_target/models/chase_rays_twin.ncnn.param"
 model_bin_path = "res://examples/chase_the_target/models/chase_rays_twin.ncnn.bin"
+deterministic_inference = false
+inference_seed = 1
 
 [node name="Sync" type="Node" parent="."]
 script = ExtResource("3")

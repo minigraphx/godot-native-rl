@@ -390,8 +390,8 @@ term, trunc` stands; no upstream PR exists). Re-check the pin when bumping godot
   length 300; obs 5+8=13). The twin's slab-method **analytic ray-vs-AABB matches the engine's real
   physics raycasts EXACTLY** (worst |err| 0.0 on the committed golden fixture
   `test/fixtures/chase_rays_golden_obs.json`, pinned from BOTH sides — `test_chase_rays.gd` real
-  physics vs `test_chase_rays_twin_env.py` analytic), so the NumPy-trained net (400k steps in ~3 min,
-  ~2200 steps/s) deploys against real casts and catches 15+/1800 frames
+  physics vs `test_chase_rays_twin_env.py` analytic), so the NumPy-trained net (2M steps,
+  ~2000 steps/s, ~17 min; actions sampled at deploy, #391) deploys against real casts and catches 15+/1800 frames
   (`trained_chase_rays_scene.tscn`; play scene `chase_rays.tscn`, in the launcher). Honest limit:
   only analytic shapes (AABB/circle) twin exactly — Jolt physics envs have no analytic form (#60).
   **JAX batch twin (#361):** `./scripts/train_chase_jax.sh` — the twin's step/obs/reward ported to
