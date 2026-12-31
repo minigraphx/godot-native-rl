@@ -41,4 +41,43 @@ func _initialize() -> void:
 	h.assert_eq(agent.get_action_space()["motors"]["size"], 12, "agent: 12 motors")
 	h.assert_eq(agent.expected_obs_size(), 39, "agent: 39-dim obs (5*6 + 9)")
 
+	# --- The hexapod knows its heading and has a wide stance (#392) ---
+	# It used to fall by rolling sideways after turning off course: the finish direction and the tilt
+	# were world-frame, so the net could not tell that it had turned.
+	var hex = Game.new()
+	get_root().add_child(hex)
+	hex.build_now()
+	var goal := Marker3D.new()
+	goal.position = Vector3(0, 0, 40)
+	get_root().add_child(goal)
+	hex.set_finish(goal)
+	var torso: RigidBody3D = hex._rig["torso"]
+	var ahead: Array = hex.dir_to_finish()
+	h.assert_true(ahead[2] > 0.99, "facing the finish: straight ahead, at full scale")
+	torso.rotation = Vector3(0, PI / 2.0, 0)
+	var turned: Array = hex.dir_to_finish()
+	h.assert_true(absf(turned[2]) < 0.01 and turned[0] < -0.99, "turned left: the finish is to its right")
+	torso.rotation = Vector3(0, 0, 0.5)
+	var rolled: Vector3 = hex.torso_up()
+	torso.rotation = Vector3(0, 2.0, 0) # heading alone must not look like tilt
+	h.assert_true(absf(rolled.x) > 0.4, "a roll shows up on the body's own side axis")
+	h.assert_true(hex.torso_up().is_equal_approx(Vector3.UP), "turning does not look like tilting")
+	torso.rotation = Vector3.ZERO
+	hex.reset_positions()
+
+	# Local positions: nodes are not inside the tree yet while _initialize runs.
+	var lowers: Array = hex._rig["lowers"]
+	h.assert_true(absf(lowers[0].position.x - lowers[1].position.x) > 1.3, "feet stand wide apart")
+
+	# Training starts at random headings so it learns to steer back. The rig must turn as one piece.
+	var before: float = (lowers[5].position - torso.position).length()
+	var leg_before: Vector3 = lowers[5].position
+	hex.start_yaw_jitter = 1.0
+	hex.reset_positions()
+	h.assert_true(absf(hex.dir_to_finish()[0]) > 0.001, "jitter turns the start heading")
+	var after: float = (lowers[5].position - torso.position).length()
+	h.assert_true(not lowers[5].position.is_equal_approx(leg_before), "the legs turn with the torso")
+	h.assert_true(before > 0.5 and absf(before - after) < 0.001, "legs stay attached when the start heading turns")
+	hex.free()
+	goal.free()
 	h.finish(self)

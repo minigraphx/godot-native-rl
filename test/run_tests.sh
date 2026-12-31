@@ -113,7 +113,7 @@ echo "== Trained quadruped behavioral check (headless) =="
 "$GODOT" --headless --path . res://test/integration/quadruped_trained_scene.tscn
 
 echo "== Trained hexapod (many-legged morphology) behavioral check (headless, #60 M3) =="
-"$GODOT" --headless --path . res://test/integration/hexapod_trained_scene.tscn
+"$GODOT" --headless --fixed-fps 60 --path . res://test/integration/hexapod_trained_scene.tscn
 
 echo "== Locomotion race learning-arc check (500k/2.5M/6M generations, headless, #60 M4) =="
 "$GODOT" --headless --path . res://test/integration/quadruped_race_scene.tscn

@@ -4,14 +4,15 @@
 [ext_resource type="Script" path="res://examples/quadruped_walk/quadruped_agent.gd" id="2"]
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
-size = Vector3(80, 1, 80)
+size = Vector3(80, 1, 120)
 
 [sub_resource type="BoxMesh" id="GroundMesh"]
-size = Vector3(80, 1, 80)
+size = Vector3(80, 1, 120)
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1")
 finish_path = NodePath("Finish")
+start_yaw_jitter = 0.6
 
 [node name="Ground" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -28,3 +29,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 40)
 [node name="Agent" type="Node3D" parent="."]
 script = ExtResource("2")
 game_path = NodePath("..")
+reset_after = 6000
+finish_bonus = 5.0

@@ -132,6 +132,17 @@ probes whose top-2 logit gap exceeds the cross-platform drift (>= 3) baked. Cove
 an integration smoke (model loads, runs through the image route, emits varied actions). The
 trajectory/catch-count is a real result — report it in docs as a locally-measured number, not a gate.
 
+## A gait that plateaus may be missing information, not training (#392)
+
+The hexapod finished ~40% of rounds, and 4M more PPO steps changed nothing. Logging its posture in the
+second before each fall showed why: it drifted 20-60 degrees off course, then rolled over sideways.
+- `dir_to_finish()` and `torso_up()` were in WORLD axes, so the policy could not see its own heading.
+  Express goal direction and tilt in the body's axes.
+- Hinge legs that only swing forward/back cannot catch a sideways tip. A wide stance can.
+- The ground ended exactly at the finish line, so some falls "at 39 m" were steps off the edge. Extend
+  the ground past any finish.
+With these fixed, 500k steps from the old net beat everything before. Trace the failures first.
+
 ## Multiple articulated ragdolls in one Jolt physics space interfere
 
 A single code-built quadruped/hexapod walks ~21 m solo (even at a large lane X offset). But putting
