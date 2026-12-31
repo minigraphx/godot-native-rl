@@ -80,6 +80,13 @@ func set_action(action) -> void:
 	assert(idx >= 0 and idx < ACTION_COUNT, "CoopCollectAgent: action index %d out of range [0, %d)" % [idx, ACTION_COUNT])
 	_action_index = idx
 
+# --- RoundHud: the game owns the time limit, and both agents end together ---
+func get_round_limit() -> int:
+	return _game.max_steps if _game != null else reset_after
+
+func get_round_outcome() -> String:
+	return "All items collected!" if _game != null and _game.all_collected() else ""
+
 # --- Runtime step ---
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)  # core.step (reset_after acts only as a safety net)

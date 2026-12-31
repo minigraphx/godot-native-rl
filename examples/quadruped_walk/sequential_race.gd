@@ -77,12 +77,12 @@ func _update_label() -> void:
 	var total: int = gen_params.size()
 	var lines: Array = []
 	if _done:
-		lines.append("🏁 GENERATION RACE — FINISHED")
+		lines.append("GENERATION RACE — FINISHED")
 	else:
 		# Prominent "now playing" banner with a live countdown, so it's unmistakable that the race
 		# auto-cycles through generations (the creature looks similar each gen, so without this the
 		# switch is easy to miss and the race reads as "stuck on 500k").
-		lines.append("🏁 GENERATION RACE")
+		lines.append("GENERATION RACE")
 		if _phase >= 0 and _phase < gen_labels.size():
 			var frames_left: int = maxi(0, frames_per_gen - _frames)
 			var secs: int = R.countdown_seconds(frames_left, Engine.physics_ticks_per_second)

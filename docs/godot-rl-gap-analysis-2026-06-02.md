@@ -56,7 +56,8 @@ locomotion example. The quadruped's game + agent were generalized to be leg-coun
 (`range(4)` → `range(_leg_count())`; agent derives motors=joint_count and obs=5·legs+9), so the
 hexapod reuses ALL the obs/reward/locomotion logic — only `HexapodBuilder` differs. The quadruped's
 v3 reward transfers unchanged: the trained 12-motor/39-obs net walks ~21 m at ~1.0 m/s. Behavioral
-+ golden regressions; quadruped tests unchanged. #60 M4 race + M5 record-to-video remain.)
++ golden regressions; quadruped tests unchanged. (2026-12-31, #392: heading-aware obs + a wide stance
+raised the hexapod's finish rate on the 40 m course from ~40% to over 90%.) #60 M4 race + M5 record-to-video remain.)
 (2026-06-13 refresh: MA-POCA M3 posthumous credit shipped (item 54 M3 / #30) — an `early_finish`
 'bank and leave' env variant (an agent banks out after contributing; a per-active-agent step penalty
 makes collect-then-bank optimal) + `--early-finish` masking that drops banked agents' inert steps
@@ -208,6 +209,8 @@ C++ runner (needs a `PIXEL_GRAY` path in `NcnnRunner`).
 | In-game ONNX inference (C#/.NET) | ✅ | ❌ | By design |
 | In-game ncnn inference | ❌ | ✅ | **Advantage** |
 | Discrete action deploy | ✅ | ✅ | — |
+| Discrete action masking (Unity `WriteDiscreteActionMask`) | ❌ | ✅ additive `action_mask` wire field + MaskablePPO training + **native masked ncnn inference at deploy** (web/WASM/console/mobile) — no ONNX/.NET runtime masks per-step without custom glue | **Advantage** (#385) |
+| Goal-conditioned observations (Unity goal signals / `GoalSensor`) | ❌ | ✅ `GoalSensor` one-hot goal channel + the GoToGoal trained example (**one net, many goals**) + a **goal-blind ablation** proving the signal is load-bearing (trained net reaches all 3 signaled targets; goal channel zeroed collapses to chance, failing the 2:1 goals:wrong bar); runs native on web/WASM/console/mobile | **Advantage/parity** (#386) |
 | Continuous + multi-key deploy | ❌ | ✅ item 21 | **Advantage** |
 | Camera/image deploy | ❌ | ✅ item 36 | **Advantage** |
 | Grayscale (1-channel) camera deploy | ❌ | ❌ needs C++ `PIXEL_GRAY` | **Gap** (#36) |

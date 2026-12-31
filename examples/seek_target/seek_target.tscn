@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://examples/seek_target/seek_game.gd" id="1"]
 [ext_resource type="Script" path="res://examples/seek_target/seek_agent.gd" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://addons/godot_native_rl/debug/policy_debug_overlay.gd" id="5"]
 [ext_resource type="Script" path="res://addons/godot_native_rl/camera/fit_camera_2d.gd" id="6"]
 [ext_resource type="Script" path="res://addons/godot_native_rl/debug/demo_legend.gd" id="legend"]
+[ext_resource type="Script" path="res://addons/godot_native_rl/debug/round_hud.gd" id="roundhud"]
 
 [node name="SeekGame" type="Node2D"]
 script = ExtResource("1")
@@ -26,6 +27,7 @@ game_path = NodePath("../..")
 control_mode = 3
 model_param_path = "res://examples/seek_target/models/seek_es.ncnn.param"
 model_bin_path = "res://examples/seek_target/models/seek_es.ncnn.bin"
+reset_after = 3600
 
 [node name="RelPosSensor" type="Node2D" parent="AgentBody/SeekAgent"]
 script = ExtResource("3")
@@ -39,6 +41,8 @@ control_mode = 2
 
 [node name="PolicyDebugOverlay" type="CanvasLayer" parent="."]
 script = ExtResource("5")
+debug_build_only = false
+show_button = true
 
 [node name="FitCamera2D" type="Camera2D" parent="."]
 script = ExtResource("6")
@@ -47,3 +51,6 @@ world_rect = Rect2(0, 0, 1000, 600)
 [node name="DemoLegend" type="CanvasLayer" parent="."]
 script = ExtResource("legend")
 lines = PackedStringArray("CYAN dot = agent (trained in-engine, CMA-ES)", "GREEN = goal   ORANGE = patrolling hazard")
+
+[node name="RoundHud" type="CanvasLayer" parent="."]
+script = ExtResource("roundhud")

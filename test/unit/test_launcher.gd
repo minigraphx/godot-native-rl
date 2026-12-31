@@ -11,4 +11,13 @@ func _initialize() -> void:
 	h.assert_true(paths.size() >= 8, "launcher lists a healthy set of demos (got %d)" % paths.size())
 	for p in paths:
 		h.assert_true(ResourceLoader.exists(p), "curated demo scene exists: %s" % p)
+	# The launcher brings its own way back: the web demo has no demo_nav autoload.
+	for i in 2:  # returning to the menu must not add a second button
+		var menu: Node = Launcher.new()
+		get_root().add_child(menu)
+		await process_frame
+		await process_frame
+		menu.free()
+	var navs := get_root().get_children().filter(func(n: Node) -> bool: return n.get_script() == Launcher.DemoNav)
+	h.assert_eq(navs.size(), 1, "exactly one Menu button, and it outlives the launcher")
 	h.finish(self)

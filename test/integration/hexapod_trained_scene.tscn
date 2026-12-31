@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://test/integration/quadruped_trained_checker.gd" id="4"]
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
-size = Vector3(80, 1, 80)
+size = Vector3(80, 1, 120)
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1")
@@ -27,6 +27,8 @@ game_path = NodePath("..")
 control_mode = 3
 model_param_path = "res://examples/quadruped_walk/models/hexapod_walk.ncnn.param"
 model_bin_path = "res://examples/quadruped_walk/models/hexapod_walk.ncnn.bin"
+reset_after = 6000
+finish_bonus = 5.0
 
 [node name="Sync" type="Node" parent="."]
 script = ExtResource("3")
@@ -37,5 +39,5 @@ action_repeat = 4
 script = ExtResource("4")
 game_path = NodePath("..")
 agent_path = NodePath("../Agent")
-frames_to_run = 6000
-min_forward = 8.0
+frames_to_run = 12000
+min_finishes = 3

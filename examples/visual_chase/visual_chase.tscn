@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://examples/chase_the_target/chase_game.gd" id="1"]
 [ext_resource type="Script" path="res://examples/visual_chase/visual_chase_agent.gd" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://addons/godot_native_rl/camera/fit_camera_2d.gd" id="fitcam2d"]
 [ext_resource type="Script" path="res://addons/godot_native_rl/debug/demo_legend.gd" id="legend"]
 [ext_resource type="Script" path="res://examples/visual_chase/visual_chase_inset.gd" id="inset"]
+[ext_resource type="Script" path="res://addons/godot_native_rl/debug/round_hud.gd" id="roundhud"]
 
 [node name="ChaseGame" type="Node2D"]
 script = ExtResource("1")
@@ -23,6 +24,7 @@ game_path = NodePath("..")
 control_mode = 3
 model_param_path = "res://examples/visual_chase/models/visual_chase.ncnn.param"
 model_bin_path = "res://examples/visual_chase/models/visual_chase.ncnn.bin"
+deterministic_inference = false
 
 [node name="CameraInset" type="CanvasLayer" parent="."]
 script = ExtResource("inset")
@@ -34,6 +36,8 @@ control_mode = 2
 
 [node name="PolicyDebugOverlay" type="CanvasLayer" parent="."]
 script = ExtResource("4")
+debug_build_only = false
+show_button = true
 
 [node name="FitCamera2D" type="Camera2D" parent="."]
 script = ExtResource("fitcam2d")
@@ -42,3 +46,6 @@ world_rect = Rect2(0, 0, 1000, 600)
 [node name="DemoLegend" type="CanvasLayer" parent="."]
 script = ExtResource("legend")
 lines = PackedStringArray("CYAN = agent   RED = target", "policy sees ONLY a 36x36 rasterized frame (CNN)", "inset (top-right) = exactly what the CNN sees")
+
+[node name="RoundHud" type="CanvasLayer" parent="."]
+script = ExtResource("roundhud")

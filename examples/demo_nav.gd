@@ -19,10 +19,14 @@ func _ready() -> void:
 	_layer.layer = 128  # above the demo + any in-scene overlays
 	add_child(_layer)
 	_button = Button.new()
-	_button.text = "☰ Menu"           # hamburger glyph + label
+	_button.text = "Menu"  # plain text: web exports have no fallback font for symbols
 	_button.focus_mode = Control.FOCUS_NONE  # never steal keyboard focus from the demo
-	_button.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_button.position = Vector2(12, 12)
+	# Bottom centre: every corner is taken in some demo (HUD + F3 panel top-left, model switcher
+	# top-right, legend bottom-left, debug button bottom-right) and the round timer is top-centre.
+	_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_button.offset_bottom = -8
 	_button.pressed.connect(go_to_launcher)
 	_layer.add_child(_button)
 

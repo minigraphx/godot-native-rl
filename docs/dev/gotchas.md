@@ -110,9 +110,13 @@
 
 The quadruped hurdles policy trained at `action_repeat=4` collapses under the Sync default of 8
 at deploy (~4 m, zero hurdles vs ~40.9 m / 6 hurdles): motor-velocity targets held twice as long
-overshoot the joint swings of a dynamic gait. Statically-stable gaits (M1 walk) happen to
-tolerate it, which hides the bug. Pin `action_repeat` on the Sync node of every deploy/eval
-scene to the value the policy was trained with (the M2 scenes do).
+overshoot the joint swings of a dynamic gait. The M1 walk looked as if it tolerated 8 (it still got
+~21-30 m), which hid the bug until #388: at 8 the same net fell in every round, at 4 it finished the
+40 m course 10 times out of 10. A weak "it moved forward" check cannot see this. Pin `action_repeat` on the Sync node of every deploy/eval
+scene to the value the policy was trained with; `test_launcher_demo_contract.gd` checks it.
+
+The same applies to round length: a 1000-frame `reset_after` rescues a net that freezes (flips between
+two opposite moves). Test a deployed net on long uninterrupted rounds as well (#390, #391).
 
 ## Discrete CNN policy trajectories are not portable across CPU architectures
 
@@ -127,6 +131,17 @@ Gate on per-frame correctness instead: a golden test over fixed frames asserting
 probes whose top-2 logit gap exceeds the cross-platform drift (>= 3) baked. Cover the live wiring with
 an integration smoke (model loads, runs through the image route, emits varied actions). The
 trajectory/catch-count is a real result — report it in docs as a locally-measured number, not a gate.
+
+## A gait that plateaus may be missing information, not training (#392)
+
+The hexapod finished ~40% of rounds, and 4M more PPO steps changed nothing. Logging its posture in the
+second before each fall showed why: it drifted 20-60 degrees off course, then rolled over sideways.
+- `dir_to_finish()` and `torso_up()` were in WORLD axes, so the policy could not see its own heading.
+  Express goal direction and tilt in the body's axes.
+- Hinge legs that only swing forward/back cannot catch a sideways tip. A wide stance can.
+- The ground ended exactly at the finish line, so some falls "at 39 m" were steps off the edge. Extend
+  the ground past any finish.
+With these fixed, 500k steps from the old net beat everything before. Trace the failures first.
 
 ## Multiple articulated ragdolls in one Jolt physics space interfere
 

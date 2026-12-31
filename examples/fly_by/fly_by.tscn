@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://examples/fly_by/fly_by_game.gd" id="1"]
 [ext_resource type="Script" path="res://examples/fly_by/fly_by_agent.gd" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://examples/fly_by/fly_by_markers.gd" id="8"]
 [ext_resource type="Script" path="res://addons/godot_native_rl/camera/orbit_camera.gd" id="9"]
 [ext_resource type="Script" path="res://addons/godot_native_rl/debug/demo_legend.gd" id="legend"]
+[ext_resource type="Script" path="res://addons/godot_native_rl/debug/round_hud.gd" id="roundhud"]
 
 [sub_resource type="PanoramaSkyMaterial" id="SkyMat"]
 panorama = ExtResource("5")
@@ -84,14 +85,21 @@ model_param_path = "res://examples/fly_by/models/fly_by_policy.ncnn.param"
 model_bin_path = "res://examples/fly_by/models/fly_by_policy.ncnn.bin"
 action_dist_stats_path = "res://examples/fly_by/models/fly_by_action_dist.json"
 deterministic_inference = true
+reset_after = 3600
 
 [node name="Sync" type="Node" parent="."]
 script = ExtResource("4")
 control_mode = 2
+action_repeat = 4
 
 [node name="PolicyDebugOverlay" type="CanvasLayer" parent="."]
 script = ExtResource("6")
+debug_build_only = false
+show_button = true
 
 [node name="DemoLegend" type="CanvasLayer" parent="."]
 script = ExtResource("legend")
 lines = PackedStringArray("plane = RL agent (continuous pitch/turn, PPO)", "orbs = checkpoints, current one highlighted")
+
+[node name="RoundHud" type="CanvasLayer" parent="."]
+script = ExtResource("roundhud")

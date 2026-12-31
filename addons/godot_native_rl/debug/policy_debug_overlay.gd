@@ -4,7 +4,8 @@ extends CanvasLayer
 # Drop-in in-game overlay for the Policy Debugger. Add one node to a scene running ncnn inference:
 # with `controllers` empty it auto-discovers every node that emits `inference_step`; otherwise it
 # tracks the listed controllers. Press `toggle_key` to show/hide. With `debug_build_only` it frees
-# itself in release exports, so it is safe to leave in a shipped scene. Rendering math is in the
+# itself in release exports, so it is safe to leave in a shipped scene. Public demos turn that off and
+# set `show_button`, which adds an on-screen toggle for touch and for browsers that keep F3 (#394). Rendering math is in the
 # pure PolicyDebug helper.
 
 const PolicyDebug = preload("res://addons/godot_native_rl/debug/policy_debug.gd")
@@ -15,6 +16,7 @@ const MARGIN_PX := 8   # panel offset from the top-left and inner content margin
 @export var start_visible: bool = false
 @export var debug_build_only: bool = true       # free in release exports (OS.is_debug_build() == false)
 @export var bar_width: int = 8
+@export var show_button: bool = false           # on-screen toggle, bottom-right
 
 var _panel: PanelContainer = null
 var _label: Label = null
@@ -26,6 +28,8 @@ func _ready() -> void:
 	if debug_build_only and not OS.is_debug_build():
 		queue_free()
 		return
+	if layer == 1:
+		layer = 95  # default layer only: above DemoLegend/RoundHud, so an opened panel stays readable
 	_build_ui()
 	_resolve_controllers()
 	_connect_controllers()
@@ -41,6 +45,24 @@ func _build_ui() -> void:
 	_panel.add_child(margin)
 	_label = Label.new()
 	margin.add_child(_label)
+	if show_button:
+		_build_button()
+
+func _build_button() -> void:
+	var button := Button.new()
+	button.name = "DebugButton"
+	button.text = "Policy debug (%s)" % OS.get_keycode_string(toggle_key)
+	button.focus_mode = Control.FOCUS_NONE  # never steal keyboard focus from the scene
+	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	button.offset_right = -MARGIN_PX
+	button.offset_bottom = -MARGIN_PX
+	button.pressed.connect(toggle)
+	add_child(button)
+
+func toggle() -> void:
+	_set_visible(not _panel.visible)
 
 func _resolve_controllers() -> void:
 	_tracked.clear()
@@ -96,7 +118,7 @@ func _on_inference_step(debug: Dictionary, id: int) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == toggle_key:
-		_set_visible(not _panel.visible)
+		toggle()
 
 func _set_visible(v: bool) -> void:
 	if _panel != null:
@@ -133,3 +155,11 @@ func _process(_delta: float) -> void:
 	if _panel == null or not _panel.visible:
 		return
 	_label.text = build_text()
+	# Long observations (29+ values) would push ACTION off the bottom: shrink to fit instead.
+	var fit := fit_scale(_panel.get_combined_minimum_size().y, get_viewport().get_visible_rect().size.y)
+	_panel.scale = Vector2(fit, fit)
+	_panel.reset_size()
+
+static func fit_scale(content_height: float, viewport_height: float) -> float:
+	var room := viewport_height - 2.0 * MARGIN_PX
+	return 1.0 if content_height <= room or room <= 0.0 else room / content_height

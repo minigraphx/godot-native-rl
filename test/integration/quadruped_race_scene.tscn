@@ -34,6 +34,7 @@ model_bin_path = "res://examples/quadruped_walk/models/stages/quadruped_walk_ste
 [node name="Sync" type="Node" parent="."]
 script = ExtResource("3")
 control_mode = 2
+action_repeat = 4
 
 [node name="SequentialRace" type="Node" parent="."]
 script = ExtResource("4")
@@ -48,4 +49,4 @@ gen_labels = ["gen-500k", "gen-2.5M", "gen-6M"]
 script = ExtResource("5")
 race_path = NodePath("../SequentialRace")
 max_frames = 14000
-min_arc_gap = 8.0
+min_arc_gap = 12.0

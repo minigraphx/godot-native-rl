@@ -28,13 +28,15 @@ const UPPER_COLOR := Color(0.20, 0.62, 0.70)   # teal thighs
 const LOWER_COLOR := Color(0.13, 0.40, 0.47)   # darker teal shins
 
 # Corner offsets (x = right, z = forward). Three pairs along the body. Order matches the joints array.
+# The hips sit outside the torso: legs only swing forward/back, so a wide stance is what stops the
+# body from rolling over sideways (#392).
 const _CORNERS := [
-	Vector3( 0.45, 0.0,  0.7),  # FL
-	Vector3(-0.45, 0.0,  0.7),  # FR
-	Vector3( 0.45, 0.0,  0.0),  # ML
-	Vector3(-0.45, 0.0,  0.0),  # MR
-	Vector3( 0.45, 0.0, -0.7),  # BL
-	Vector3(-0.45, 0.0, -0.7),  # BR
+	Vector3( 0.7, 0.0,  0.7),  # FL
+	Vector3(-0.7, 0.0,  0.7),  # FR
+	Vector3( 0.7, 0.0,  0.0),  # ML
+	Vector3(-0.7, 0.0,  0.0),  # MR
+	Vector3( 0.7, 0.0, -0.7),  # BL
+	Vector3(-0.7, 0.0, -0.7),  # BR
 ]
 const _TAGS := ["FL", "FR", "ML", "MR", "BL", "BR"]
 
@@ -74,10 +76,24 @@ static func _hinge(parent: Node3D, a: PhysicsBody3D, b: PhysicsBody3D, at: Vecto
 	j.set_param(HingeJoint3D.PARAM_MOTOR_MAX_IMPULSE, MOTOR_MAX_IMPULSE)
 	return j
 
+# Cosmetic bars that visually connect the torso to the outboard hips (no collision, no mass).
+static func _add_hip_bars(torso: RigidBody3D) -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = TORSO_COLOR.darkened(0.35)
+	for i in range(0, _CORNERS.size(), 2):
+		var bar := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(absf(_CORNERS[i].x) * 2.0, 0.12, 0.12)
+		bar.mesh = bm
+		bar.material_override = mat
+		bar.position = Vector3(0.0, 0.0, _CORNERS[i].z)
+		torso.add_child(bar)
+
 static func build(parent: Node3D) -> Dictionary:
 	var torso := _box_body(TORSO_SIZE, TORSO_MASS, "Torso", TORSO_COLOR)
 	torso.position = Vector3(0, 1.0, 0)
 	parent.add_child(torso)
+	_add_hip_bars(torso)
 
 	var joints: Array = []
 	var uppers: Array = []

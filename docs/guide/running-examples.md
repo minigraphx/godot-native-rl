@@ -5,10 +5,17 @@ These ship with pre-trained ncnn models — run them with no Python setup.
 ## Inspecting a running policy (F3)
 
 Every example play scene ships the **Policy Debugger** overlay. Press **F3** while a scene runs to
-toggle a panel showing each agent's live observations, action probabilities, and identity. It is a
-developer tool: hidden by default and automatically removed from release/exported builds, so it
-never affects a shipped game. (The `chase_the_target_debug.tscn` scene additionally shows it on by
+toggle a panel showing each agent's live observations, action probabilities, and identity, or use the
+**Policy debug** button at the bottom right (handy on phones). The example scenes keep it available in
+exported builds, including the web demo. In your own scenes the overlay removes itself from release
+builds unless you set `debug_build_only = false`. (The `chase_the_target_debug.tscn` scene additionally shows it on by
 default alongside a live model switcher.)
+
+## Rounds and resets
+
+The line at the top of each demo shows the current round, the seconds until it resets, and why the
+last round ended ("Time up", "Reached the finish!", "Hider caught!"). It comes from the drop-in
+`RoundHud` node.
 
 ## Chase the Target (2D)
 

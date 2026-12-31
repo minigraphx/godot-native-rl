@@ -32,10 +32,12 @@ model_bin_path = "res://examples/quadruped_walk/models/quadruped_walk.ncnn.bin"
 [node name="Sync" type="Node" parent="."]
 script = ExtResource("3")
 control_mode = 2
+action_repeat = 4
 
 [node name="Checker" type="Node" parent="."]
 script = ExtResource("4")
 game_path = NodePath("..")
 agent_path = NodePath("../Agent")
 frames_to_run = 6000
-min_forward = 25.0
+min_forward = 35.0
+min_mean_velocity = 1.5

@@ -29,6 +29,7 @@ const RewardBuilderScript = preload("res://addons/godot_native_rl/reward/reward_
 
 var _game
 var _action: Array = []
+var _round_outcome := ""  # why the last round ended, for RoundHud; "" = time-out
 
 func set_game(g) -> void:
 	_game = g
@@ -102,11 +103,15 @@ func _sum_abs(a: Array) -> float:
 		s += absf(v)
 	return s
 
+func get_round_outcome() -> String:
+	return _round_outcome
+
 func _is_fallen() -> bool:
 	return _game.torso_pos().y < fall_height or _game.upright() < fall_upright
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
+	_round_outcome = ""
 	if _game == null:
 		return
 	if _action.size() == _n_motors():
@@ -128,10 +133,12 @@ func _physics_process(delta: float) -> void:
 	# with finish_bonus>0 and longer episodes it has a goal to run the full distance). Gated on
 	# finish_bonus>0 so default behavior — and every other scene using this agent — is unchanged. (#252)
 	if finish_bonus > 0.0 and _game.reached_finish():
+		_round_outcome = "Reached the finish!"
 		reward += finish_bonus
 		done = true
 		needs_reset = true
 	elif _is_fallen():
+		_round_outcome = "Fell over"
 		reward -= fall_penalty
 		done = true
 		needs_reset = true

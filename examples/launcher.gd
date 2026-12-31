@@ -4,7 +4,7 @@ extends Control
 # project and pressing F5 lands on a menu instead of guessing which of the 4-12 .tscn files per
 # example is safe to run (training scenes hang waiting for a Python trainer; world/sub-scenes aren't
 # meant to run alone). Curated by hand — it's a showcase, not auto-discovery. Press a button to run;
-# the demo_nav autoload's on-screen "Menu" button (and Escape on desktop) returns here — the button
+# demo_nav's on-screen "Menu" button (and Escape on desktop) returns here — the button
 # is what makes "back to menu" work on a web export, where the browser eats Escape.
 
 # [scene path, title, one-line description]. Only standalone play scenes (committed net, no trainer).
@@ -20,13 +20,14 @@ const DEMOS := [
 	["res://examples/fly_by/fly_by.tscn", "Fly By (3D, PPO)", "Continuous-control plane (pitch/turn), DiagGaussian sampling."],
 	["res://examples/visual_chase/visual_chase.tscn", "Visual Chase (CNN)", "Chase from PIXELS ONLY — a CNN over a code-rasterized frame."],
 	["res://examples/3dball/ball_balance.tscn", "3DBall (Unity parity)", "Balance a ball on a tilting platform (continuous)."],
-	["res://examples/gridworld/gridworld.tscn", "GridWorld (Unity parity)", "Navigate an 8x8 grid to the goal, avoid pits (GridSensor2D)."],
+	["res://examples/gridworld/gridworld.tscn", "GridWorld (Unity parity)", "Navigate an 8x8 grid to the goal, avoid pits (GridSensor2D + action masking)."],
+	["res://examples/go_to_goal/go_to_goal.tscn", "Go To Goal (goal-conditioned)", "One policy reaches whichever target is signaled — a goal-conditioned net (#386)."],
 	["res://examples/hide_and_seek/hide_and_seek_multipolicy.tscn", "Hide & Seek (multi-policy)", "Two distinct trained policies — seeker vs hider."],
 	["res://examples/coop_collect/coop_collect.tscn", "Coop Collect (MA-POCA)", "Two agents share a reward and split up to collect items."],
-	["res://examples/quadruped_walk/quadruped_walk_track.tscn", "Quadruped Walk (locomotion)", "Code-built quadruped walks ~21m toward the finish (Jolt)."],
+	["res://examples/quadruped_walk/quadruped_walk_track.tscn", "Quadruped Walk (locomotion)", "Code-built quadruped walks the 40m course to the finish; swap in its early and partly trained nets (Jolt)."],
 	["res://examples/quadruped_walk/quadruped_hurdles_track.tscn", "Quadruped Hurdles", "Quadruped runs and clears hurdles (raycast perception + curriculum)."],
 	["res://examples/quadruped_walk/quadruped_jump_track.tscn", "Quadruped Jump (solid walls)", "PHYSICALLY-SOLID hurdles — the quadruped genuinely leaps a 0.3-0.5m wall (#286)."],
-	["res://examples/quadruped_walk/hexapod_walk_track.tscn", "Hexapod Walk (6-leg)", "Many-legged morphology — same reward, walks ~21m."],
+	["res://examples/quadruped_walk/hexapod_walk_track.tscn", "Hexapod Walk (6-leg)", "Many-legged morphology — same reward, walks to the 40m finish."],
 	["res://examples/quadruped_walk/quadruped_race.tscn", "Generation Race", "500k vs 2.5M vs 6M training generations race — the learning arc."],
 ]
 
@@ -37,7 +38,10 @@ func demo_scenes() -> Array:
 		out.append(d[0])
 	return out
 
+const DemoNav = preload("res://examples/demo_nav.gd")
+
 func _ready() -> void:
+	_ensure_nav.call_deferred()
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED  # let the row fill width
@@ -54,7 +58,7 @@ func _ready() -> void:
 	row.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "Godot Native RL — Demos   (☰ Menu or Esc returns here)"
+	title.text = "Godot Native RL — Demos   (Menu or Esc returns here)"
 	title.add_theme_font_size_override("font_size", 28)
 	vbox.add_child(title)
 
@@ -68,6 +72,17 @@ func _ready() -> void:
 		btn.disabled = not ResourceLoader.exists(path)  # gray out any missing scene rather than crash
 		btn.pressed.connect(func() -> void: _run(path))
 		vbox.add_child(btn)
+
+# The way back from a demo. The packaged examples project registers demo_nav as an autoload; the web
+# demo is exported from the repo project, which has none, so visitors were stuck in the first demo
+# they opened (browsers keep Escape). Added to the root so it survives scene changes.
+func _ensure_nav() -> void:
+	var root := get_tree().root
+	if root.get_node_or_null("DemoNav") != null:
+		return
+	var nav := DemoNav.new()
+	nav.name = "DemoNav"
+	root.add_child(nav)
 
 func _run(path: String) -> void:
 	if ResourceLoader.exists(path):
